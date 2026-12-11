@@ -25,8 +25,8 @@ are most confident explaining.
 -->
 
 **Name:** Daniel Asare
-**LinkedIn:** [linkedin.com/in/danielaasare]
-**GitHub:** [github.com/dasare]
+**LinkedIn:** [linkedin.com/in/danielaasare](https://www.linkedin.com/in/danielaasare/)
+**GitHub:** [github.com/dasare](https://github.com/dasare)
 **Status:** In progress
 
 ---
@@ -77,7 +77,7 @@ This repository documents my configuration, architectural decisions, and analysi
 **Access Management and Federation (CIAM)**
 - [OIDC: Single Sign-On to a Real Application](#oidc-single-sign-on-to-a-real-application)
 - [OAuth: Delegated Access to a Real API](#oauth-delegated-access-to-a-real-api)
-- [SAML: Enterprise SSO](#saml-enterprise-sso)
+- ✅ [SAML: Enterprise SSO](#saml-enterprise-sso) *(Completed)*
 - [Consent, Custom Claims, and the JWT](#consent-custom-claims-and-the-jwt)
 
 **Outcome**
@@ -385,26 +385,26 @@ Certification campaign  ->  reviewer certifies or revokes each item
 
 ## SAML: Enterprise SSO
 
-**The capability:** [Describe it: your identity provider federates a user into a real enterprise application using SAML, and you can read the assertion that flows between them.]
+**The capability:** Federating users from an Identity Provider (IdP) into an enterprise Service Provider (SP) using SAML 2.0 so users authenticate once at the IdP without sharing passwords with the application, while the SP verifies identity via signed XML assertions.
 
 **What I built:**
-[Auth0 as the identity provider for a real enterprise application via SAML, the trust setup with the signing certificate, and the login working. Note where you captured and read the assertion.]
+Configured Auth0 as a SAML 2.0 Identity Provider for a Salesforce Developer Edition org (Service Provider) using full two-way trust setup: exported Auth0's IdP Metadata XML (Entity ID, Login URL, and X.509 signing certificate) into Salesforce Single Sign-On Settings with HTTP POST binding and Federation ID matching, then configured Salesforce's ACS URL as the Application Callback URL in Auth0's SAML2 Web App addon. Created a test identity in Auth0, mapped its immutable `user_id` (`auth0|...`) to the Salesforce user's `Federation ID`, enabled the Auth0 SSO button under Salesforce My Domain, verified end-to-end SP-initiated login, and captured/annotated both the `AuthnRequest` and signed `SAMLResponse` in SAML-tracer.
 
 **The key concept I understood:**
-[Example: SAML establishes trust through a signed assertion. The service provider believes the assertion only because it is signed by a certificate it already trusts. The NameID identifies the user, and the attribute statement carries their attributes.]
+SAML establishes trust through cryptographic verification of signed XML assertions rather than direct server-to-server login calls. During login, the user's browser carries the signed `<saml:Assertion>` via HTTP POST to the SP's Assertion Consumer Service (ACS) URL. The SP verifies the `<Signature>` against the IdP's pre-uploaded X.509 public certificate, confirms `<saml:Audience>` matches its own Entity ID, and matches `<saml:NameID>` (populated from Auth0's `user_id` via `nameIdentifierProbes`) to the user's immutable `Federation ID` in Salesforce—preventing duplicate accounts if a user's email changes.
 
 **Screenshots:**
-![SAML login into the application](screenshots/saml-login.png)
-![Decoded SAML assertion](screenshots/saml-assertion.png)
+![SAML login into Salesforce via Auth0](screenshots/saml-login.png)
+![Decoded and annotated SAML assertion in SAML-tracer](screenshots/saml-assertion.png)
 
 **Artifacts:**
-[Link the SAML attribute mapping or relevant config if you exported it.]
+- [Redacted SAML 2.0 Response & Assertion XML](artifacts/saml-assertion-redacted.xml)
 
 **Enterprise equivalent:**
-[Enterprise SSO into applications like Salesforce or Workday, still the dominant pattern for legacy and enterprise SaaS.]
+Enterprise SAML 2.0 SSO between Microsoft Entra ID / AD FS / Okta (IdP) and corporate SaaS applications such as Salesforce, Workday, or enterprise LMS platforms (SP).
 
 **Resume bullet:**
-> [Your line.]
+> Configured Auth0 as a SAML 2.0 Identity Provider federated to Salesforce (SP) in a hands-on lab, completing IdP metadata/X.509 certificate exchange, HTTP POST ACS callback setup, Federation ID mapping (`user_id` -> `<saml:NameID>` -> `Federation ID`), and live `AuthnRequest` / `SAMLResponse` inspection in SAML-tracer.
 
 ---
 

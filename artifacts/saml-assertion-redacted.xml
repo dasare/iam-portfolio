@@ -1,0 +1,51 @@
+<!-- Redacted SAML 2.0 Response & Assertion captured via SAML-tracer (Auth0 IdP -> Salesforce SP) -->
+<samlp:Response xmlns:samlp="urn:oasis:names:tc:SAML:2.0:protocol"
+                Version="2.0"
+                IssueInstant="2026-12-11T01:09:27.583Z"
+                Destination="https://[salesforce-my-domain].develop.my.salesforce.com">
+    <saml:Issuer xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion">urn:[auth0-tenant].us.auth0.com</saml:Issuer>
+    <samlp:Status>
+        <samlp:StatusCode Value="urn:oasis:names:tc:SAML:2.0:status:Success" />
+    </samlp:Status>
+    <saml:Assertion xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion"
+                    Version="2.0"
+                    IssueInstant="2026-12-11T01:09:27.550Z">
+        <saml:Issuer>urn:[auth0-tenant].us.auth0.com</saml:Issuer>
+        <Signature xmlns="http://www.w3.org/2000/09/xmldsig#">
+            <SignedInfo>
+                <SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#rsa-sha256" />
+                <DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256" />
+            </SignedInfo>
+            <SignatureValue>[REDACTED_SIGNATURE]</SignatureValue>
+            <KeyInfo>
+                <X509Data>
+                    <X509Certificate>[REDACTED_AUTH0_X509_PUBLIC_CERT]</X509Certificate>
+                </X509Data>
+            </KeyInfo>
+        </Signature>
+        <saml:Subject>
+            <saml:NameID Format="urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified">auth0|6b1b49b62d206249665ddcf9</saml:NameID>
+            <saml:SubjectConfirmation Method="urn:oasis:names:tc:SAML:2.0:cm:bearer">
+                <saml:SubjectConfirmationData NotOnOrAfter="2026-12-11T02:09:27.550Z"
+                                              Recipient="https://[salesforce-my-domain].develop.my.salesforce.com" />
+            </saml:SubjectConfirmation>
+        </saml:Subject>
+        <saml:Conditions NotBefore="2026-12-11T01:09:27.550Z"
+                         NotOnOrAfter="2026-12-11T02:09:27.550Z">
+            <saml:AudienceRestriction>
+                <saml:Audience>https://[salesforce-my-domain].develop.my.salesforce.com</saml:Audience>
+            </saml:AudienceRestriction>
+        </saml:Conditions>
+        <saml:AttributeStatement>
+            <saml:Attribute Name="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier">
+                <saml:AttributeValue>auth0|6b1b49b62d206249665ddcf9</saml:AttributeValue>
+            </saml:Attribute>
+            <saml:Attribute Name="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress">
+                <saml:AttributeValue>[redacted-test-user]@example.com</saml:AttributeValue>
+            </saml:Attribute>
+            <saml:Attribute Name="http://schemas.auth0.com/identities/default/connection">
+                <saml:AttributeValue>Username-Password-Authentication</saml:AttributeValue>
+            </saml:Attribute>
+        </saml:AttributeStatement>
+    </saml:Assertion>
+</samlp:Response>
