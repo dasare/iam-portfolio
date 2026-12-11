@@ -385,13 +385,13 @@ Certification campaign  ->  reviewer certifies or revokes each item
 
 ## SAML: Enterprise SSO
 
-**The capability:** Federating users from an Identity Provider (IdP) into an enterprise Service Provider (SP) using SAML 2.0 so users authenticate once at the IdP without sharing passwords with the application, while the SP verifies identity via signed XML assertions.
+**The capability:** Simulated a university identity provider federating users into a client LMS site using SAML 2.0. Users sign in once at the IdP without sharing their password with the LMS, and the service provider verifies their identity through signed XML assertions.
 
 **What I built:**
-Configured Auth0 as a SAML 2.0 Identity Provider for a Salesforce Developer Edition org (Service Provider) using full two-way trust setup: exported Auth0's IdP Metadata XML (Entity ID, Login URL, and X.509 signing certificate) into Salesforce Single Sign-On Settings with HTTP POST binding and Federation ID matching, then configured Salesforce's ACS URL as the Application Callback URL in Auth0's SAML2 Web App addon. Created a test identity in Auth0, mapped its immutable `user_id` (`auth0|...`) to the Salesforce user's `Federation ID`, enabled the Auth0 SSO button under Salesforce My Domain, verified end-to-end SP-initiated login, and captured/annotated both the `AuthnRequest` and signed `SAMLResponse` in SAML-tracer.
+Set up Auth0 as the university identity provider and Salesforce Developer Edition as the simulated LMS service provider. Uploaded Auth0's IdP metadata XML and X.509 certificate into Salesforce, added Salesforce's ACS callback URL to Auth0 with HTTP POST binding, and linked a test user's Auth0 `user_id` to their Salesforce `Federation ID`. Tested SP-initiated login end-to-end and captured both the `AuthnRequest` and signed `SAMLResponse` in SAML-tracer.
 
 **The key concept I understood:**
-SAML establishes trust through cryptographic verification of signed XML assertions rather than direct server-to-server login calls. During login, the user's browser carries the signed `<saml:Assertion>` via HTTP POST to the SP's Assertion Consumer Service (ACS) URL. The SP verifies the `<Signature>` against the IdP's pre-uploaded X.509 public certificate, confirms `<saml:Audience>` matches its own Entity ID, and matches `<saml:NameID>` (populated from Auth0's `user_id` via `nameIdentifierProbes`) to the user's immutable `Federation ID` in Salesforce—preventing duplicate accounts if a user's email changes.
+Trust in SAML comes from the signed XML assertion and the X.509 certificate exchanged during setup, not a direct server-to-server check. The user's browser carries the signed assertion via HTTP POST to the SP's ACS URL, and matching an immutable `user_id` (`NameID`) to `Federation ID` prevents duplicate accounts if a user's email ever changes.
 
 **Screenshots:**
 ![SAML login into Salesforce via Auth0](screenshots/saml-login.png)
