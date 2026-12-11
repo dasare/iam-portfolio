@@ -75,7 +75,7 @@ This repository documents my configuration, architectural decisions, and analysi
 - [Access Certification and the Governance Loop](#access-certification-and-the-governance-loop)
 
 **Access Management and Federation (CIAM)**
-- [OIDC: Single Sign-On to a Real Application](#oidc-single-sign-on-to-a-real-application)
+- ✅ [OIDC: Single Sign-On to a Real Application](#oidc-single-sign-on-to-a-real-application) *(Completed)*
 - [OAuth: Delegated Access to a Real API](#oauth-delegated-access-to-a-real-api)
 - ✅ [SAML: Enterprise SSO](#saml-enterprise-sso) *(Completed)*
 - [Consent, Custom Claims, and the JWT](#consent-custom-claims-and-the-jwt)
@@ -335,26 +335,27 @@ Certification campaign  ->  reviewer certifies or revokes each item
 
 ## OIDC: Single Sign-On to a Real Application
 
-**The capability:** [Describe it: a user logs into a third-party application using an identity held in your identity provider, without giving that app a password.]
+**The capability:** Federating a user into a modern third-party web application using OpenID Connect (OIDC) so the user signs in at the identity provider without ever sharing a password with the app.
 
 **What I built:**
-[Your Auth0 tenant connected to a real application via OIDC, and the login working end to end. Note where you inspected the token.]
+Configured Auth0 as the OpenID Provider (OP) and Grafana Cloud as the Relying Party (RP) using the Authorization Code flow with PKCE. Registered Grafana's callback URL in Auth0, wired Auth0's OIDC endpoints (`/authorize`, `/oauth/token`, `/userinfo` from `/.well-known/openid-configuration`) into Grafana Generic OAuth with `openid profile email` scopes, verified end-to-end login as an Auth0 test user, and decoded a lab ID Token (JWT) on `jwt.io` to inspect its `RS256` header and `iss`, `aud`, and `sub` claims.
 
 **The key concept I understood:**
-[Example: OIDC is about identity, who you are. The ID token is a signed statement from the identity provider that the application trusts, so the app never handles a password.]
+OIDC is about authentication (who the user is) using lightweight JSON Web Tokens instead of SAML's XML files and manual certificates. With Authorization Code + PKCE, the browser only ever sees a one-time authorization code while the app exchanges that code, its client secret, and the `code_verifier` privately server-to-server for the signed ID token.
 
 **Screenshots:**
-![Login via Auth0](screenshots/oidc-login.png)
-![Decoded ID token claims](screenshots/oidc-token.png)
+![Login via Auth0 on Grafana Cloud](screenshots/oidc-login.png)
+![Decoded and annotated OIDC ID token claims on jwt.io](screenshots/oidc-token.png)
 
 **Artifacts:**
-[Link any relevant config, for example the OIDC application settings or a note of the endpoints used.]
+- OIDC Discovery endpoint used: `https://<auth0-tenant>/.well-known/openid-configuration` (`/authorize`, `/oauth/token`, `/userinfo`)
+- Scopes requested: `openid profile email` | Flow: Authorization Code + PKCE
 
 **Enterprise equivalent:**
-[The same pattern as Okta or Entra ID acting as the identity provider for a SaaS application.]
+Modern SSO using Okta, Microsoft Entra ID, or Auth0 as the OpenID Provider for web, mobile, and SaaS applications.
 
 **Resume bullet:**
-> [Your line.]
+> Configured Auth0 as an OpenID Connect (OIDC) provider for Grafana Cloud using Authorization Code flow with PKCE, wiring discovery endpoints (`/authorize`, `/oauth/token`, `/userinfo`), testing end-to-end SSO login, and inspecting `RS256` JWT ID token claims (`iss`, `aud`, `sub`).
 
 ---
 
