@@ -76,7 +76,7 @@ This repository documents my configuration, architectural decisions, and analysi
 
 **Access Management and Federation (CIAM)**
 - ✅ [OIDC: Single Sign-On to a Real Application](#oidc-single-sign-on-to-a-real-application) *(Completed)*
-- [OAuth: Delegated Access to a Real API](#oauth-delegated-access-to-a-real-api)
+- ✅ [OAuth: Delegated Access to a Real API](#oauth-delegated-access-to-a-real-api) *(Completed)*
 - ✅ [SAML: Enterprise SSO](#saml-enterprise-sso) *(Completed)*
 - [Consent, Custom Claims, and the JWT](#consent-custom-claims-and-the-jwt)
 
@@ -361,26 +361,28 @@ Modern SSO using Okta, Microsoft Entra ID, or Auth0 as the OpenID Provider for w
 
 ## OAuth: Delegated Access to a Real API
 
-**The capability:** [Describe it: an application is granted permission to act on a user's behalf against an API, limited to exactly what the user consented to.]
+**The capability:** Granting a third-party application limited, revocable permission to call a real API on a user's behalf without sharing the user's password.
 
 **What I built:**
-[The OAuth flow against a real API, the consent step, the token exchange, and the scope boundary you demonstrated.]
+Registered an OAuth 2.0 application (`SimplifyIAM OAuth Lab`) on GitHub, ran the Authorization Code flow requesting only the `read:user` scope, captured the GitHub consent screen, and exchanged the one-time code + client secret server-to-server for a scoped `access_token`. Verified the token could read my GitHub profile (`GET /user` -> 200 OK), proved the scope boundary by requesting private repositories (`GET /user/repos?visibility=private` -> 0 returned without `repo` scope), then revoked the app in GitHub Settings and confirmed immediate `401 Unauthorized` denial.
 
 **The key concept I understood:**
-[Example: OAuth is about authorization, what an app may do, not who you are. The token carries only the scopes consented to, so a compromised app can do only what it was granted and nothing more.]
+OAuth 2.0 is about authorization (what an app is allowed to touch), not authentication (who you are). Scopes act as a real security boundary so a token only unlocks what the user explicitly consented to, and the resource owner can revoke access instantly without changing their password.
 
 **Screenshots:**
-![Consent screen showing requested scope](screenshots/oauth-consent.png)
-![Scope boundary enforced](screenshots/oauth-scope.png)
+![GitHub OAuth consent screen requesting read:user scope](screenshots/oauth-consent.png)
+![OAuth scope enforcement and post-revocation 401 proof](screenshots/oauth-scope.png)
 
 **Artifacts:**
-[Link any relevant config or the request you constructed.]
+- Authorization endpoint: `https://github.com/login/oauth/authorize` (`scope=read:user`)
+- Token exchange endpoint: `https://github.com/login/oauth/access_token`
+- API calls tested: `GET /user` (allowed), `GET /user/repos?visibility=private` (blocked by scope), `GET /user` post-revoke (`401 Unauthorized`)
 
 **Enterprise equivalent:**
-[Delegated API authorization, the same model behind every Sign in with and every third-party app permission grant.]
+Delegated API authorization behind third-party integrations, SaaS connectors, and OAuth app consent grants across GitHub, Microsoft Entra ID, Okta, and Google.
 
 **Resume bullet:**
-> [Your line.]
+> Implemented an OAuth 2.0 Authorization Code flow against the GitHub API in a hands-on lab, proving least-privilege scope enforcement (`read:user` allowed profile reads while blocking private repositories) and immediate `401 Unauthorized` denial upon grant revocation.
 
 ---
 
