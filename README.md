@@ -78,7 +78,7 @@ This repository documents my configuration, architectural decisions, and analysi
 - ✅ [OIDC: Single Sign-On to a Real Application](#oidc-single-sign-on-to-a-real-application) *(Completed)*
 - ✅ [OAuth: Delegated Access to a Real API](#oauth-delegated-access-to-a-real-api) *(Completed)*
 - ✅ [SAML: Enterprise SSO](#saml-enterprise-sso) *(Completed)*
-- [Consent, Custom Claims, and the JWT](#consent-custom-claims-and-the-jwt)
+- ✅ [Consent, Custom Claims, and the JWT](#consent-custom-claims-and-the-jwt) *(Completed)*
 
 **Outcome**
 - [My Transformation and Interview Readiness](#my-transformation-and-interview-readiness)
@@ -413,25 +413,25 @@ Enterprise SAML 2.0 SSO between Microsoft Entra ID / AD FS / Okta (IdP) and corp
 
 ## Consent, Custom Claims, and the JWT
 
-**The capability:** [Describe it: controlling what user data reaches an application through the token, including consent flags, and understanding what stays out of the token.]
+**The capability:** Controlling which user attributes and consent flags reach an application inside an OIDC ID Token (JWT), separating user-editable profile preferences from admin-controlled authorization data, and keeping GDPR audit fields out of tokens.
 
 **What I built:**
-[Your work with user_metadata and app_metadata in Auth0, the consent or terms-accepted flags, and any custom claim you surfaced into the token.]
+Configured `user_metadata` (user-editable preferences: `preferred_theme`, `favorite_team`) and `app_metadata` (admin-controlled access and compliance fields: `role`, `terms_accepted`, `terms_version`, `marketing_consent`, `consent_audit_id`) on an Auth0 lab user. Wrote and deployed an Auth0 Post-Login Action (`artifacts/auth0-login-action.js`) that explicitly injects only namespaced authorization and terms flags (`https://simplifyiam.lab/role`, `https://simplifyiam.lab/terms_accepted`, `https://simplifyiam.lab/terms_version`) into the OIDC ID Token while intentionally excluding GDPR audit data and `user_metadata`. Verified the live signed `RS256` JWT via OIDC Debugger.
 
 **The key concept I understood:**
-[Example: nothing from the user profile reaches the JWT unless you explicitly put it there. User-changeable data belongs in user_metadata; application decisions like consent flags belong in app_metadata; audit data can stay out of the token entirely.]
+Nothing from an Auth0 user profile reaches the JWT unless you explicitly put it there with an Action, and custom claims require a URI namespace so they never collide with standard OIDC claims. Authorization and consent flags must live in `app_metadata` (not user-editable `user_metadata`) to prevent privilege escalation, and because JWT payloads are Base64-encoded rather than encrypted, audit-only and privacy-sensitive fields should stay in the identity provider profile instead of bloating or leaking through tokens.
 
 **Screenshots:**
-![Custom claim in the decoded token](screenshots/jwt-custom-claim.png)
+![Custom claims in the decoded and redacted OIDC ID token](screenshots/jwt-custom-claim.png)
 
 **Artifacts:**
-[Link the Auth0 Login Action script if you wrote one, for example artifacts/auth0-login-action.js]
+- [Auth0 Post-Login Action Script](artifacts/auth0-login-action.js)
 
 **Enterprise equivalent:**
-[Token customization and consent management in any CIAM platform, Auth0, Okta CIC, Ping, or Entra External ID.]
+Token customization, claim transformation, and consent governance in CIAM platforms such as Auth0, Okta Customer Identity Cloud, Ping Identity, and Microsoft Entra External ID.
 
 **Resume bullet:**
-> [Your line.]
+> Built and deployed an Auth0 Post-Login Action in a hands-on CIAM lab to inject namespaced custom claims (`role`, `terms_accepted`, `terms_version`) from admin-only `app_metadata` into signed `RS256` OIDC ID tokens while enforcing data minimization by keeping GDPR audit fields and user-editable `user_metadata` out of the JWT.
 
 ---
 

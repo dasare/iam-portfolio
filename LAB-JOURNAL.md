@@ -41,11 +41,11 @@ polish, this is a working document.
 ## Module 4: CIAM and Federation
 
 - What is the difference between OIDC and OAuth?
-  [Your answer]
+  OIDC is about authentication (logging in and proving WHO the user is using an ID Token / JWT, like signing into Grafana Cloud with Auth0). OAuth 2.0 is about delegated authorization (controlling WHAT an app is allowed to touch on your behalf using a scoped Access Token, like letting an app read my GitHub profile via `read:user` while blocking private repos).
 - Where is SAML still used, and why?
-  [Your answer]
+  SAML 2.0 is still widely used across enterprise SaaS, healthcare, higher education, and government (such as university IdPs federating into LMS platforms like EthosCE or Salesforce). It remains the standard there because legacy and enterprise identity providers (AD FS, Entra ID, Shibboleth, Okta) already rely on signed XML assertions and X.509 certificate trust without needing direct server-to-server token exchanges.
 - What did I see when I decoded the token or the assertion?
-  [Your answer]
+  In SAML-tracer, I saw the signed XML `SAMLResponse` carrying the immutable Auth0 `user_id` inside `<saml:NameID>` mapped to Salesforce `Federation ID`. In the OIDC JWTs, I saw the `RS256` header, standard claims (`iss`, `aud`, `sub`), and after deploying my Auth0 Post-Login Action, the three namespaced custom claims (`https://simplifyiam.lab/role`, `terms_accepted`, `terms_version`) from `app_metadata`, while confirming that `consent_audit_id`, `marketing_consent`, and `user_metadata` stayed out of the token.
 
 ## Module 5: Career
 
