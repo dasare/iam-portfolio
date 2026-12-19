@@ -1,0 +1,164 @@
+<resource xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:icfc="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/connector-schema-3"
+          xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+          xmlns:cfg="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/bundle/com.evolveum.polygon.connector-csv/com.evolveum.polygon.connector.csv.CsvConnector">
+    <name>SimplifyHR</name>
+    <lifecycleState>active</lifecycleState>
+    <connectorConfiguration>
+        <icfc:configurationProperties>
+            <cfg:multivalueDelimiter>;</cfg:multivalueDelimiter>
+            <cfg:fieldDelimiter>,</cfg:fieldDelimiter>
+            <cfg:filePath>/opt/midpoint/var/import/hr.csv</cfg:filePath>
+            <cfg:nameAttribute>empid</cfg:nameAttribute>
+            <cfg:uniqueAttribute>empid</cfg:uniqueAttribute>
+        </icfc:configurationProperties>
+    </connectorConfiguration>
+    <schemaHandling>
+        <objectType>
+            <kind>account</kind>
+            <intent>default</intent>
+            <displayName>HR Account</displayName>
+            <default>true</default>
+            <delineation>
+                <objectClass>ri:AccountObjectClass</objectClass>
+            </delineation>
+            <attribute>
+                <ref>ri:empid</ref>
+                <inbound>
+                    <name>Employee ID</name>
+                    <strength>strong</strength>
+                    <target>
+                        <path>employeeNumber</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:firstname</ref>
+                <inbound>
+                    <name>First Name</name>
+                    <strength>strong</strength>
+                    <target>
+                        <path>givenName</path>
+                    </target>
+                </inbound>
+                <inbound>
+                    <name>username</name>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$projection/attributes/ri:lastname</path>
+                    </source>
+                    <expression>
+                        <script>
+                            <code>def first = basic.norm(input)
+def last = basic.norm(lastname)
+if (!first || !last) return null
+return first + '.' + last</code>
+                        </script>
+                    </expression>
+                    <target>
+                        <path>name</path>
+                    </target>
+                </inbound>
+                <inbound>
+                    <name>Email</name>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$projection/attributes/ri:lastname</path>
+                    </source>
+                    <expression>
+                        <script>
+                            <code>def first = basic.norm(input)
+def last = basic.norm(lastname)
+if (!first || !last) return null
+return first + '.' + last + '@simplifyiam.com'</code>
+                        </script>
+                    </expression>
+                    <target>
+                        <path>emailAddress</path>
+                    </target>
+                </inbound>
+                <inbound>
+                    <name>Full Name</name>
+                    <strength>strong</strength>
+                    <source>
+                        <path>$projection/attributes/ri:lastname</path>
+                    </source>
+                    <expression>
+                        <script>
+                            <code>if (!input || !lastname) return null
+return input + ' ' + lastname</code>
+                        </script>
+                    </expression>
+                    <target>
+                        <path>fullName</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:lastname</ref>
+                <inbound>
+                    <name>Last Name</name>
+                    <strength>strong</strength>
+                    <target>
+                        <path>familyName</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:department</ref>
+                <inbound>
+                    <name>Department</name>
+                    <strength>strong</strength>
+                    <target>
+                        <path>organizationalUnit</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute>
+                <ref>ri:costcenter</ref>
+                <inbound>
+                    <name>Cost Center</name>
+                    <strength>strong</strength>
+                    <target>
+                        <path>costCenter</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <correlation>
+                <correlators>
+                    <items>
+                        <name>Match by Employee ID</name>
+                        <enabled>true</enabled>
+                        <item>
+                            <ref>employeeNumber</ref>
+                        </item>
+                    </items>
+                </correlators>
+            </correlation>
+            <synchronization>
+                <reaction>
+                    <name>Create new hire</name>
+                    <situation>unmatched</situation>
+                    <actions>
+                        <addFocus/>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <name>Link existing</name>
+                    <situation>unlinked</situation>
+                    <actions>
+                        <link/>
+                    </actions>
+                </reaction>
+                <reaction>
+                    <name>Sync updates</name>
+                    <situation>linked</situation>
+                    <actions>
+                        <synchronize/>
+                    </actions>
+                </reaction>
+            </synchronization>
+        </objectType>
+    </schemaHandling>
+</resource>

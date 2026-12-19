@@ -11,7 +11,7 @@
 
 I am building a hands-on Identity and Access Management (IAM) lab environment from scratch covering two tracks: **Customer Identity and Federation (CIAM)** using Auth0 against live third-party applications and APIs, and **Identity Governance and Administration (IGA)** using midPoint, SimplifyHR, and OpenLDAP in Docker.
 
-This repository documents the real configurations, redacted protocol traces, screenshots, and architectural decisions for every capability I have built so far. All **4 of 4 CIAM & Federation capabilities** are complete below; the **IGA Lifecycle & Governance track** is actively in progress.
+This repository documents the real configurations, redacted protocol traces, screenshots, and architectural decisions for every capability I have built so far. All **4 of 4 CIAM & Federation capabilities** are complete, and the **IGA Lifecycle & Governance track** is underway (**1 of 7 completed**).
 
 ---
 
@@ -34,8 +34,9 @@ This repository documents the real configurations, redacted protocol traces, scr
 - ✅ [OAuth 2.0: Delegated Access to a Real API (GitHub API)](#oauth-20-delegated-access-to-a-real-api)
 - ✅ [Consent, Custom Claims, and the JWT (Auth0 Actions)](#consent-custom-claims-and-the-jwt)
 
-### 🚧 Identity Governance & Administration (IGA: In Progress)
-- [View upcoming midPoint + SimplifyHR + OpenLDAP roadmap](#identity-governance-iga-roadmap)
+### 🚧 Identity Governance & Administration (IGA: 1 / 7 Completed)
+- ✅ [HR-Driven Identity Onboarding (Joiner)](#hr-driven-identity-onboarding-joiner)
+- [View remaining midPoint + SimplifyHR + OpenLDAP roadmap](#identity-governance-iga-roadmap)
 
 ---
 
@@ -129,14 +130,37 @@ Token customization, claim transformation, and consent governance in CIAM platfo
 
 ---
 
+## HR-Driven Identity Onboarding (Joiner)
+
+**The capability:** Automatically creating enterprise user identities in an IGA platform directly from an HR source of truth, with zero manual account creation and duplicate prevention built in.
+
+**What I built:**
+Connected midPoint (IGA) to SimplifyHR (`hr.csv`) using the Polygon CSV Connector (`empid` as the unique immutable identifier, `;` as the multivalue delimiter so hyphenated cost centers like `FIN-002` stay intact). Configured strong inbound mappings for `employeeNumber`, `givenName`, `familyName`, `organizationalUnit`, and `costCenter`, plus Groovy expression scripts using `$projection/attributes/ri:lastname` and `basic.norm()` to automatically generate normalized usernames (`sophie.muller`, `cole.palmer`), company emails (`@simplifyiam.com`), and full names. Built an `employeeNumber` correlation rule and configured synchronization reactions (`unmatched -> addFocus`, `unlinked -> link`, `linked -> synchronize`), moved the resource from `Proposed (simulation)` to `Active (production)`, and executed an Import task that automatically onboarded all 7 HR employees with full audit logging.
+
+**The key concept I understood:**
+HR is the authoritative source of truth: midPoint reads from HR and never writes back. Correlating on an immutable `employeeNumber` prevents duplicate identities across repeated imports and links pre-existing accounts safely (`unlinked -> link`). Putting new resources in `Proposed (simulation)` mode first lets engineers validate mappings before flipping to `Active (production)`.
+
+**Screenshots:**
+![Identities automatically imported into midPoint from SimplifyHR](screenshots/joiner-midpoint-users.png)
+![midPoint Audit Log Viewer showing automatic Import user creation](screenshots/joiner-audit-log.png)
+
+**Artifacts:**
+- [SimplifyHR Resource XML Configuration](artifacts/simplifyhr-resource.xml)
+- [Inbound Groovy Username, Email & Full Name Mappings](artifacts/inbound-username-email-mapping.groovy)
+
+**Enterprise equivalent:**
+Workday, ADP, or SAP SuccessFactors HRIS connectors feeding SailPoint Identity Security Cloud, Saviynt, or Microsoft Entra ID Inbound Provisioning.
+
+---
+
 ## Identity Governance (IGA) Roadmap
 
-The local Docker IGA stack (**SimplifyHR -> midPoint -> OpenLDAP**) is configured and the following 7 capabilities are being built and documented next:
+The local Docker IGA stack (**SimplifyHR -> midPoint -> OpenLDAP**) is running and the 7 capabilities are being built and documented here:
 
 | # | Capability | Stack | Status |
 | :--- | :--- | :--- | :--- |
-| 1 | HR-Driven Identity Onboarding (Joiner) | SimplifyHR (`hr.csv`) -> midPoint (inbound mappings + correlation) | Next up |
-| 2 | Provisioning to a Target Directory | midPoint -> OpenLDAP (`ou=people`, DN routing) | Planned |
+| 1 | [HR-Driven Identity Onboarding (Joiner)](#hr-driven-identity-onboarding-joiner) | SimplifyHR (`hr.csv`) -> midPoint (inbound mappings + correlation) | ✅ Completed |
+| 2 | Provisioning to a Target Directory | midPoint -> OpenLDAP (`ou=people`, DN routing) | Next up |
 | 3 | The Joiner & Leaver Lifecycle | HR termination -> disable & move to `ou=inactive` (preserve audit trail) | Planned |
 | 4 | Role-Based Access Control (RBAC) | Strong-strength auto-assigned department roles vs. requestable roles | Planned |
 | 5 | The Mover Process | Department transfer role delta + stale manual access detection | Planned |
